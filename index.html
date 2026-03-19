@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <title>Court Order Pro Generator - Final Fix</title>  
+    <link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Inter:wght@700;900&display=swap" rel="stylesheet">  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>  
+    <style>  
+        :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --accent: #3b82f6; --border: #334155; }  
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }  
+        .container { max-width: 1300px; margin: auto; display: flex; gap: 20px; flex-wrap: wrap; }  
+        
+        /* Input Panel */  
+        .panel { flex: 1; min-width: 400px; background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }  
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }  
+        .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }  
+        .field label { font-size: 11px; font-weight: bold; color: #94a3b8; text-transform: uppercase; }  
+        .field input, .field textarea { padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: white; font-family: inherit; font-size: 14px; }  
+        .field textarea { height: 50px; resize: vertical; }  
+        .full-width { grid-column: span 2; }  
+        
+        .btn-download { width: 100%; padding: 15px; background: #059669; color: white; border: none; border-radius: 8px; font-weight: 900; cursor: pointer; margin-top: 10px; font-size: 16px; transition: 0.3s; }  
+        .btn-download:hover { background: #047857; }
+
+        /* Certificate Preview */  
+        .preview-area { flex: 1.2; display: flex; justify-content: center; background: #334155; padding: 40px; border-radius: 12px; }  
+        #cert {  
+            width: 800px; height: 1050px; background: #e9d58a; color: #000;  
+            padding: 40px 60px; box-sizing: border-box; position: relative; border: 7px solid #000;  
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);  
+        }  
+        .header { text-align: center; font-size: 27px; font-weight: 900; line-height: 1.1; margin-bottom: 5px; }  
+        .title { text-align: center; font-size: 42px; color: #1e3a8a; font-weight: 900; text-decoration: underline; margin: 10px 0; letter-spacing: 0.5px; }  
+        .meta { display: flex; justify-content: space-between; font-size: 22px; font-weight: 900; border-bottom: 3px solid #000; padding-bottom: 5px; margin-bottom: 15px; }  
+        
+        .body-txt { font-size: 21px; font-weight: 900; line-height: 1.15; }  
+        .blue-val { color: #1e3a8a; font-size: 27px; font-weight: 900; display: block; border-bottom: 2.5px solid #000; margin: 2px 0 6px 0; }  
+        .sep-info { font-size: 19px; font-weight: 900; margin-bottom: 12px; }  
+
+        .subject-box { font-size: 24px; font-weight: 900; color: #1e3a8a; border: 3px solid #1e3a8a; padding: 7px; text-align: center; margin: 15px 0; }  
+        
+        .order-list { font-size: 18.5px; font-weight: 900; text-align: justify; }  
+        .order-item { display: flex; gap: 10px; margin-bottom: 10px; line-height: 1.1; }  
+        .order-item span:first-child { min-width: 25px; }
+
+        .watermark { position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%); opacity: 0.12; width: 480px; pointer-events: none; z-index: 0; }  
+        
+        .footer { position: absolute; bottom: 45px; left: 60px; right: 60px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 1; }  
+        .sig-box { width: 60%; }  
+        .signature { font-family: 'Mrs Saint Delafield', cursive; font-size: 85px; color: #001a35; margin-bottom: -22px; margin-left: 25px; transform: rotate(-4deg); }  
+        .seal-box { text-align: center; width: 35%; }  
+        .seal-box img { width: 140px; margin-bottom: 5px; }  
+
+        /* Responsive scale for mobile preview */  
+        @media (max-width: 900px) { .preview-area { overflow-x: auto; justify-content: flex-start; } #cert { transform: scale(0.6); transform-origin: top left; } }  
+    </style>  
+</head>  
+<body>  
+
+<div class="container">  
+    <div class="panel">  
+        <div class="grid">  
+            <div class="field"><label>Case Number</label><input type="text" id="iCase" value="283/2026" oninput="update()"></div>  
+            <div class="field"><label>Date</label><input type="text" id="iDate" value="19/03/2026" oninput="update()"></div>  
+            <div class="field full-width"><label>Petitioner Name</label><input type="text" id="iPet" value="Lutfur Rhaman Khoka" oninput="update()"></div>  
+            <div class="field full-width"><label>NID / Address / Contact</label><input type="text" id="iNid" value="7360417724" oninput="update()"></div>  
+            <div class="field full-width"><label>Respondent Name</label><input type="text" id="iRes" value="Lutfur Rhaman Khoka" oninput="update()"></div>  
+            <div class="field full-width"><label>Facebook Link / Profile</label><input type="text" id="iLink" value="https://www.facebook.com/reel/876602498672239/" oninput="update()"></div>  
+            <div class="field full-width"><label>Subject Order Line</label><input type="text" id="iSubj" value="Court Directed Copyright Removal Order" oninput="update()"></div>  
+        </div>  
+        
+        <div class="field"><label>Order Point 1</label><textarea id="iP1" oninput="update()">The Court confirms that the referenced photograph/content is the petitioner's original work. The respondent used it without permission, which constitutes copyright infringement.</textarea></div>  
+        <div class="field"><label>Order Point 2</label><textarea id="iP2" oninput="update()">The Court reviewed all submitted evidence, including the original content, proof of ownership, and screenshots/links of unauthorized use.</textarea></div>  
+        <div class="field"><label>Order Point 3</label><textarea id="iP3" oninput="update()">The petitioner is the lawful owner of the content, and the respondent's use is unauthorized and violates copyright law.</textarea></div>  
+        <div class="field"><label>Order Point 4</label><textarea id="iP4" oninput="update()">Meta/Facebook is instructed to remove the infringing content immediately and take necessary action according to its policy.</textarea></div>  
+        <div class="field"><label>Order Point 5</label><textarea id="iP5" oninput="update()">Any non-compliance with this order will be treated as contempt of court under the laws of Bangladesh.</textarea></div>  
+        
+        <div class="field"><label>Signatory (Handwritten Name)</label><input type="text" id="iSig" value="Tamin" oninput="update()"></div>  
+        
+        <button class="btn-download" onclick="download()">GENERATE & DOWNLOAD JPG</button>  
+    </div>  
+
+    <div class="preview-area">  
+        <div id="cert">  
+            <img class="watermark" src="https://i.ibb.co.com/mpDpss9/IMG.png">  
+            <div class="header">People’s Republic of Bangladesh<br>Chief Judicial Magistrate Court<br>District: Chattogram</div>  
+            <div class="title">COURT ORDER CERTIFICATE</div>  
+            <div class="meta">  
+                <span id="vCase">Case No.: 283/2026</span>  
+                <span id="vDate">Date: 19/03/2026</span>  
+            </div>  
+
+            <div class="body-txt">  
+                <div>This is to certify that:</div>  
+                <div style="margin-top:3px;">Petitioner:</div>  
+                <span class="blue-val" id="vPet">Lutfur Rhaman Khoka</span>  
+                <div class="sep-info" id="vNid">(NID/Address/Contact No: 7360417724)</div>  
+                
+                <div>Respondent:</div>  
+                <span class="blue-val" id="vRes">Lutfur Rhaman Khoka</span>  
+                <div class="sep-info" id="vLink" style="font-size:16px; word-break:break-all;">(Facebook Profile/Link: https://www.facebook.com/reel/876602498672239/)</div>  
+            </div>  
+
+            <div class="subject-box" id="vSubj">Subject: Court Directed Copyright Removal Order</div>  
+
+            <div class="order-list">  
+                <div class="order-item"><span>1.</span><span id="vP1"></span></div>  
+                <div class="order-item"><span>2.</span><span id="vP2"></span></div>  
+                <div class="order-item"><span>3.</span><span id="vP3"></span></div>  
+                <div class="order-item"><span>4.</span><span id="vP4"></span></div>  
+                <div class="order-item"><span>5.</span><span id="vP5"></span></div>  
+            </div>  
+
+            <div class="footer">  
+                <div class="sig-box">  
+                    <div class="signature" id="vSig">Tamin</div>  
+                    <div style="border-top: 3.5px solid #000; font-weight:900; font-size:20px; padding-top:4px;">Issued under Seal & Signature of the Court</div>  
+                </div>  
+                <div class="seal-box">  
+                    <img src="https://i.ibb.co.com/h1HMT61Q/IMG.png">  
+                    <div style="font-weight:900; font-size:17px; margin-top:2px;">(Official Court Seal)</div>  
+                </div>  
+            </div>  
+        </div>  
+    </div>  
+</div>  
+
+<script>  
+    function update() {  
+        document.getElementById('vCase').innerText = "Case No.: " + document.getElementById('iCase').value;  
+        document.getElementById('vDate').innerText = "Date: " + document.getElementById('iDate').value;  
+        document.getElementById('vPet').innerText = document.getElementById('iPet').value;  
+        document.getElementById('vNid').innerText = "(" + document.getElementById('iNid').value + ")";  
+        document.getElementById('vRes').innerText = document.getElementById('iRes').value;  
+        document.getElementById('vLink').innerText = "(Facebook Profile/Link: " + document.getElementById('iLink').value + ")";  
+        document.getElementById('vSubj').innerText = "Subject: " + document.getElementById('iSubj').value;  
+        document.getElementById('vSig').innerText = document.getElementById('iSig').value;  
+        
+        // Point updates with null checks  
+        document.getElementById('vP1').innerText = document.getElementById('iP1').value;  
+        document.getElementById('vP2').innerText = document.getElementById('iP2').value;  
+        document.getElementById('vP3').innerText = document.getElementById('iP3').value;  
+        document.getElementById('vP4').innerText = document.getElementById('iP4').value;  
+        document.getElementById('vP5').innerText = document.getElementById('iP5').value;  
+    }  
+
+    // Initial load  
+    update();  
+
+    async function download() {  
+        const cert = document.getElementById('cert');  
+        // Scale 4 used for Ultra-High Quality print-ready output  
+        const canvas = await html2canvas(cert, { scale: 4, useCORS: true, logging: false });  
+        const link = document.createElement('a');  
+        link.download = `Court_Order_Official_${Date.now()}.jpg`;  
+        link.href = canvas.toDataURL('image/jpeg', 1.0);  
+        link.click();  
+    }  
+</script>  
+</body>  
+</html>
